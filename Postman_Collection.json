@@ -1,0 +1,524 @@
+{
+  "info": {
+    "name": "Tinder Clone API",
+    "_postman_id": "tinder-clone-api-v2",
+    "description": "Complete API collection for Tinder Clone dating application. Built with Laravel 12.\n\n## Features\n- Get recommended people with pagination\n- Like/Dislike interactions\n- View liked people\n- Match detection\n\n## Setup\n1. Import this collection into Postman\n2. Set environment variable `base_url` to `http://localhost:8000`\n3. Make sure Laravel server is running: `php artisan serve`\n4. Database should be seeded with test data: `php artisan db:seed`\n\n## Testing Flow\n1. Get Recommended People (user_id=1)\n2. Like a person (select ID from recommendations)\n3. Check if it's a match\n4. View all liked people\n\n## Documentation\n- Swagger UI: {{base_url}}/api/documentation\n- GitHub: [Repository URL]",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "2.0.0"
+  },
+  "item": [
+    {
+      "name": "People",
+      "description": "Endpoints for managing people and recommendations",
+      "item": [
+        {
+          "name": "Get Recommended People",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success property\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('object');",
+                  "    pm.expect(jsonData.data.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/people/recommended?user_id={{user_id}}&page=1&per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "people", "recommended"],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "description": "ID of the currently logged-in user"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (default: 1)"
+                },
+                {
+                  "key": "per_page",
+                  "value": "10",
+                  "description": "Number of items per page (default: 10)"
+                }
+              ]
+            },
+            "description": "Get a paginated list of recommended people for the user.\n\n**Excludes:**\n- People already liked/disliked by the user\n- The user themselves\n\n**Response Format:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Successfully retrieved recommended people\",\n  \"data\": {\n    \"current_page\": 1,\n    \"data\": [...],\n    \"per_page\": 10,\n    \"total\": 19\n  }\n}\n```"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/people/recommended?user_id=1&page=1&per_page=5",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "recommended"],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "1"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Successfully retrieved recommended people\",\n  \"data\": {\n    \"current_page\": 1,\n    \"data\": [\n      {\n        \"id\": 2,\n        \"name\": \"Michael Chen\",\n        \"age\": 28,\n        \"pictures\": [\n          \"https://i.pravatar.cc/300?img=12\",\n          \"https://i.pravatar.cc/300?img=13\"\n        ],\n        \"location\": \"Bandung, Indonesia\",\n        \"likes_count\": 32,\n        \"created_at\": \"2025-11-09T12:00:00.000000Z\",\n        \"updated_at\": \"2025-11-09T12:00:00.000000Z\"\n      }\n    ],\n    \"first_page_url\": \"http://localhost:8000/api/people/recommended?page=1\",\n    \"from\": 1,\n    \"last_page\": 4,\n    \"per_page\": 5,\n    \"to\": 5,\n    \"total\": 19\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Liked People",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success property\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has data array\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/people/liked?user_id={{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "people", "liked"],
+              "query": [
+                {
+                  "key": "user_id",
+                  "value": "{{user_id}}",
+                  "description": "ID of the currently logged-in user"
+                }
+              ]
+            },
+            "description": "Get a list of all people that the user has liked.\n\n**Returns:**\n- Complete list of liked people\n- No pagination (returns all)\n\n**Response Format:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Successfully retrieved liked people\",\n  \"data\": [...]\n}\n```"
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/people/liked?user_id=1",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "liked"],
+                  "query": [
+                    {
+                      "key": "user_id",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Successfully retrieved liked people\",\n  \"data\": [\n    {\n      \"id\": 2,\n      \"name\": \"Michael Chen\",\n      \"age\": 28,\n      \"pictures\": [\n        \"https://i.pravatar.cc/300?img=12\",\n        \"https://i.pravatar.cc/300?img=13\"\n      ],\n      \"location\": \"Bandung, Indonesia\",\n      \"likes_count\": 33,\n      \"created_at\": \"2025-11-09T12:00:00.000000Z\",\n      \"updated_at\": \"2025-11-09T12:05:00.000000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Interactions",
+      "description": "Endpoints for like/dislike interactions",
+      "item": [
+        {
+          "name": "Like Person",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success property\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has is_match property\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.data).to.have.property('is_match');",
+                  "});",
+                  "",
+                  "// Check if it's a match",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data.is_match) {",
+                  "    console.log('🎉 It\\'s a match!');",
+                  "} else {",
+                  "    console.log('Like sent successfully, no match yet.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/people/:id/like",
+              "host": ["{{base_url}}"],
+              "path": ["api", "people", ":id", "like"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "2",
+                  "description": "ID of the person to like (change this to test different people)"
+                }
+              ]
+            },
+            "description": "Send a like to another person.\n\n**What happens:**\n1. Creates an interaction record with action='like'\n2. Increments likes_count on the target person\n3. Checks for mutual match (both users liked each other)\n\n**Response includes:**\n- Updated target person data\n- `is_match` boolean (true if mutual like)\n\n**Response Format:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Successfully liked the person\",\n  \"data\": {\n    \"target_person\": {...},\n    \"is_match\": false\n  }\n}\n```\n\n**Note:** You can only interact with each person once. Attempting to like again will return an error."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/people/2/like",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "2", "like"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Successfully liked the person\",\n  \"data\": {\n    \"target_person\": {\n      \"id\": 2,\n      \"name\": \"Michael Chen\",\n      \"age\": 28,\n      \"pictures\": [\n        \"https://i.pravatar.cc/300?img=12\",\n        \"https://i.pravatar.cc/300?img=13\"\n      ],\n      \"location\": \"Bandung, Indonesia\",\n      \"likes_count\": 33,\n      \"created_at\": \"2025-11-09T12:00:00.000000Z\",\n      \"updated_at\": \"2025-11-09T12:05:00.000000Z\"\n    },\n    \"is_match\": false\n  }\n}"
+            },
+            {
+              "name": "Match Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/people/5/like",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "5", "like"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Successfully liked the person\",\n  \"data\": {\n    \"target_person\": {\n      \"id\": 5,\n      \"name\": \"Sofia Martinez\",\n      \"age\": 26,\n      \"pictures\": [\n        \"https://i.pravatar.cc/300?img=9\",\n        \"https://i.pravatar.cc/300?img=10\",\n        \"https://i.pravatar.cc/300?img=11\"\n      ],\n      \"location\": \"Yogyakarta, Indonesia\",\n      \"likes_count\": 24,\n      \"created_at\": \"2025-11-09T12:00:00.000000Z\",\n      \"updated_at\": \"2025-11-09T12:10:00.000000Z\"\n    },\n    \"is_match\": true\n  }\n}"
+            },
+            {
+              "name": "Error - Already Interacted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/people/2/like",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "2", "like"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You have already interacted with this person\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Dislike Person",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has success property\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.success).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": {{user_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/people/:id/dislike",
+              "host": ["{{base_url}}"],
+              "path": ["api", "people", ":id", "dislike"],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "3",
+                  "description": "ID of the person to dislike (change this to test different people)"
+                }
+              ]
+            },
+            "description": "Send a dislike to another person.\n\n**What happens:**\n1. Creates an interaction record with action='dislike'\n2. Person will not appear in recommendations anymore\n3. Does NOT affect likes_count (only likes increase the counter)\n\n**Response Format:**\n```json\n{\n  \"success\": true,\n  \"message\": \"Successfully disliked the person\"\n}\n```\n\n**Note:** You can only interact with each person once. Attempting to dislike again will return an error."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/people/3/dislike",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "3", "dislike"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Successfully disliked the person\"\n}"
+            },
+            {
+              "name": "Error - Already Interacted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"user_id\": 1\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/people/3/dislike",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "people", "3", "dislike"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"You have already interacted with this person\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This script runs before every request",
+          "console.log('Running request to: ' + pm.request.url);",
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// This script runs after every request",
+          "console.log('Response status: ' + pm.response.code);",
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}
